@@ -1,0 +1,12 @@
+[Unit]
+Description=Sync iCloud Reminders (2-minute timer)
+
+[Service]
+Type=oneshot
+# ~0.1 s of CPU; the rest of a sync's time is waiting on Apple's servers.
+ExecStart=/usr/bin/icloud-reminders --quiet sync
+# Record the files as this sync left them, so its own writes don't start a sync-on-save.
+ExecStartPost=%h/.local/bin/icloud-reminders-onsave record
+StandardOutput=null
+TimeoutStartSec=2min
+Nice=10

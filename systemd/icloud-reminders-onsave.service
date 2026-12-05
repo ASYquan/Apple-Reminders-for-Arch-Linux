@@ -10,5 +10,6 @@ ExecCondition=%h/.local/bin/icloud-reminders-onsave check
 ExecStart=/usr/bin/icloud-reminders --quiet sync
 # Remember the files as the sync left them, so its own writes don't re-trigger it.
 ExecStartPost=%h/.local/bin/icloud-reminders-onsave record
+StandardOutput=null
 TimeoutStartSec=2min
 Nice=10

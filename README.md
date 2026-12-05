@@ -34,6 +34,7 @@ Omarchy to be there. These add-ons fill those gaps and add a few conveniences.
 |---|---|
 | **Notifications on any desktop** | icloud-reminders sends its due-reminder pop-ups through Omarchy's `omarchy-notification-send`, so without Omarchy you get none. This stand-in passes them to `notify-send`, so they appear in dunst, mako, swaync or any other notification daemon. |
 | **Sync on save** | A systemd path unit watches `~/Documents/Reminders`. When you save a list in your editor, it syncs to iCloud about two seconds later, instead of within a minute. It checks file contents first, so editor swap files and the app's own rewrites never cause an extra request to Apple. It uses no CPU or network while idle. |
+| **Faster sync from your iPhone** | A timer syncs every 2 minutes instead of the app's 4, so iPhone changes arrive in about 2–3 minutes. Each sync costs about 0.1 s of CPU; the rest of its time is waiting on Apple's servers. Skip it with `--no-fast-sync`. |
 | **Waybar widget** | A checkbox icon with the number of reminders due today (overdue included). Hover for the first five titles and your open count. Click to open the app, right-click to sync now. Shows "sign in" if the iCloud session has ended and dims if the background timer stopped. It reads small status files the app keeps locally, so it never contacts the network itself. |
 | **`reminders` shell alias** | In zsh, `reminders` expands to your main list's file path, so you choose the editor each time: `hx reminders`, `nvim reminders`, `nano reminders`. |
 
@@ -64,6 +65,8 @@ cd Apple-Reminders-for-Arch-Linux
 ./install.sh
 ```
 
+Options: `--no-fast-sync` keeps the app's own 4-minute sync, and `--no-zsh` skips the alias.
+
 Then sign in once and do a first sync:
 
 ```bash
@@ -84,6 +87,7 @@ Run `install.sh` as your normal user. Everything it adds goes under your home fo
 | `~/.local/bin/omarchy-notification-send` | notification stand-in (skipped if Omarchy's real one exists) |
 | `~/.local/bin/icloud-reminders-onsave` | the content check for sync-on-save |
 | `~/.config/systemd/user/icloud-reminders-onsave.{path,service}` | sync-on-save units |
+| `~/.config/systemd/user/icloud-reminders-sync.{timer,service}` | the 2-minute sync (unless `--no-fast-sync`) |
 | `~/.local/bin/icloud-reminders-waybar` | Waybar widget script |
 | `~/.config/apple-reminders-arch/reminders.zsh` | the alias, sourced from one line added to `~/.zshrc` |
 
@@ -105,8 +109,8 @@ to iCloud, and this computer checks iCloud.
 
 | What | When |
 |---|---|
-| A list file saved here | sent to iCloud about 2 seconds later (sync on save) |
-| Changes from your iPhone | picked up within about 4–5 minutes (the app's background timer) |
+| A list file saved here | sync starts about 2 seconds later (sync on save); a sync takes roughly 15–20 seconds, mostly waiting on Apple's servers |
+| Changes from your iPhone | picked up within about 2–3 minutes (the 2-minute timer), or 4–5 minutes with `--no-fast-sync` |
 | Right-click on the Waybar widget, or `icloud-reminders sync` | immediately |
 | The app window open | on opening, then every minute |
 

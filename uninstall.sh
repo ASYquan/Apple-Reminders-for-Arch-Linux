@@ -7,8 +7,9 @@ bin="$HOME/.local/bin"
 units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 zdir="${XDG_CONFIG_HOME:-$HOME/.config}/apple-reminders-arch"
 
-systemctl --user disable --now icloud-reminders-onsave.path 2>/dev/null || true
-rm -f "$units/icloud-reminders-onsave.path" "$units/icloud-reminders-onsave.service"
+systemctl --user disable --now icloud-reminders-onsave.path icloud-reminders-sync.timer 2>/dev/null || true
+rm -f "$units/icloud-reminders-onsave.path" "$units/icloud-reminders-onsave.service" \
+  "$units/icloud-reminders-sync.timer" "$units/icloud-reminders-sync.service"
 systemctl --user daemon-reload
 rm -f "$bin/icloud-reminders-onsave" "$bin/icloud-reminders-waybar"
 # The notification stand-in, only if it is ours (not Omarchy's real one).

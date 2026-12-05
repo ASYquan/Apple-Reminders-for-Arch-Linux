@@ -1,0 +1,10 @@
+[Unit]
+Description=Sync iCloud Reminders every 2 minutes (the app's own timer waits 4)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

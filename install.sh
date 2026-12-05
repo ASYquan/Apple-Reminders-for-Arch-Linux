@@ -5,6 +5,7 @@
 #   ./install.sh            add-ons only (icloud-reminders must already be installed)
 #   ./install.sh --app      also install icloud-reminders first, with the upstream signed installer (asks for sudo)
 #   ./install.sh --no-zsh   skip the `reminders` zsh alias
+#   ./install.sh --no-fast-sync   keep the app's own 4-minute sync instead of every 2 minutes
 #
 # Run as your normal user, not root. Everything goes under your home directory;
 # ./uninstall.sh removes it again.
@@ -13,10 +14,12 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 with_app=0
 with_zsh=1
+with_fast=1
 for arg in "$@"; do
   case $arg in
     --app) with_app=1 ;;
     --no-zsh) with_zsh=0 ;;
+    --no-fast-sync) with_fast=0 ;;
     -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $arg (see --help)" >&2; exit 2 ;;
   esac
@@ -61,6 +64,14 @@ say "Enabled sync-on-save for ~/Documents/Reminders"
 
 # 4. The app's own background timer (the package enables it; make sure it runs now).
 systemctl --user start icloud-reminders-background.timer 2>/dev/null || true
+
+# 4b. Sync every 2 minutes instead of 4 (iPhone changes arrive sooner; ~0.1 s CPU per sync).
+if (( with_fast )); then
+  install -m644 "$here/systemd/icloud-reminders-sync.timer" "$here/systemd/icloud-reminders-sync.service" "$units/"
+  systemctl --user daemon-reload
+  systemctl --user enable --now icloud-reminders-sync.timer
+  say "Enabled the 2-minute sync timer"
+fi
 
 # 5. Waybar widget script (the config snippet is added by hand: bars differ too much).
 install -m755 "$here/waybar/icloud-reminders-waybar" "$bin/icloud-reminders-waybar"
