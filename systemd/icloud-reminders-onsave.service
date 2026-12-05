@@ -1,0 +1,14 @@
+[Unit]
+Description=Sync iCloud Reminders right after a list file is saved
+
+[Service]
+Type=oneshot
+# After a 2 s pause (so the editor has finished saving), skip without touching
+# the network unless a .md file's content changed (editor swap files and the
+# app's own rewrites don't count).
+ExecCondition=%h/.local/bin/icloud-reminders-onsave check
+ExecStart=/usr/bin/icloud-reminders --quiet sync
+# Remember the files as the sync left them, so its own writes don't re-trigger it.
+ExecStartPost=%h/.local/bin/icloud-reminders-onsave record
+TimeoutStartSec=2min
+Nice=10

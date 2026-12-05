@@ -1,0 +1,14 @@
+#!/bin/bash
+# Stand-in for Omarchy's notifier so icloud-reminders can show due alerts
+# through dunst (notify-send) on plain Arch.
+app=Reminders urgency=normal text=()
+while (($#)); do
+  case $1 in
+    --app-name) app=$2; shift 2 ;;
+    -u) urgency=$2; shift 2 ;;
+    -g) shift 2 ;;          # Omarchy glyph: ignored
+    --exec) break ;;        # click-to-open: not supported here
+    *) text+=("$1"); shift ;;
+  esac
+done
+exec notify-send --app-name "$app" -u "$urgency" "${text[@]}"

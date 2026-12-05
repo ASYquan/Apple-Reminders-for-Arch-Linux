@@ -1,0 +1,11 @@
+// Add "custom/reminders" to one of your bar's module lists (e.g. "modules-right"),
+// then paste this block into the same config file, at the top level.
+"custom/reminders": {
+    "exec": "~/.local/bin/icloud-reminders-waybar",
+    "return-type": "json",
+    "interval": 30,
+    "signal": 15,
+    "tooltip": true,
+    "on-click": "icloud-reminders open",
+    "on-click-right": "icloud-reminders --quiet sync >/dev/null 2>&1; icloud-reminders --quiet background >/dev/null 2>&1; pkill -SIGRTMIN+15 waybar"
+}

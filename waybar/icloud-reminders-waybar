@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Waybar module for iCloud Reminders (icloud-for-omarchy).
+
+Reads the status files icloud-reminders' timer and icloud-sessiond keep in
+$XDG_RUNTIME_DIR/icloud/ (format: docs/CLI.md, "Status files for the bar
+widget") and prints one Waybar JSON line. Reaches no network.
+"""
+import html
+import json
+import os
+import time
+
+ICON_COLOR = "#e0a050"
+ICON = "󰄲"
+STALE_AFTER = 5 * 60  # the timer rewrites reminders.json every minute
+
+run_dir = os.path.join(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"), "icloud")
+
+
+def load(name):
+    try:
+        with open(os.path.join(run_dir, name)) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def out(text, tooltip, cls):
+    icon = f"<span color='{ICON_COLOR}'>{ICON}</span>"
+    print(json.dumps({"text": f"{icon} {text}" if text else icon, "tooltip": tooltip, "class": cls}, ensure_ascii=False))
+
+
+session = load("session.json") or {}
+rem = load("reminders.json")
+hint = "\n\nClick: open Reminders · Right-click: sync now"
+
+if not session.get("signed_in"):
+    why = "Apple ended the sign-in" if session.get("signed_out") else "Not signed in"
+    out("sign in", f"iCloud Reminders: {why}\nRun: icloud-session sign-in", "signed-out")
+elif rem is None:
+    out("", "iCloud Reminders: waiting for the first sync" + hint, "idle")
+else:
+    due = rem.get("due", 0)
+    lines = [f"<b>{due} due today</b>" if due else "Nothing due today"]
+    lines += [f"  • {html.escape(t)}" for t in rem.get("titles", [])]
+    if due > len(rem.get("titles", [])):
+        lines.append(f"  … and {due - len(rem['titles'])} more")
+    if "open" in rem:
+        lines.append(f"\n{rem['open']} open in all")
+    cls = "due" if due else "clear"
+    if time.time() - rem.get("at", 0) > STALE_AFTER:
+        lines.append("\nNot updated for a while: is icloud-reminders-background.timer running?")
+        cls = "stale"
+    out(str(due) if due else "", "\n".join(lines) + hint, cls)

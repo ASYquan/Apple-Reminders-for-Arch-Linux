@@ -1,0 +1,12 @@
+/* Optional: append to ~/.config/waybar/style.css. The module's classes are
+   due, clear, idle, stale and signed-out. */
+#custom-reminders {
+    padding: 0 8px;
+}
+#custom-reminders.due {
+    font-weight: bold;
+}
+#custom-reminders.stale,
+#custom-reminders.signed-out {
+    opacity: 0.5;
+}

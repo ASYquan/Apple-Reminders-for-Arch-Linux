@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch ~/Documents/Reminders for saved list files
+
+[Path]
+# Fires when a file in the folder is written and closed, created, renamed or removed.
+PathChanged=%h/Documents/Reminders
+Unit=icloud-reminders-onsave.service
+
+[Install]
+WantedBy=default.target

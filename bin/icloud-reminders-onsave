@@ -1,0 +1,15 @@
+#!/bin/sh
+# Helper for icloud-reminders-onsave.{path,service}: tells whether the list
+# files in ~/Documents/Reminders changed since the last sync it recorded.
+#   check   exit 0 if they changed (so sync), 1 if not (skip: no network)
+#   record  remember the files as they are now (after a sync)
+dir="$HOME/Documents/Reminders"
+state="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/icloud/onsave.hash"
+hash=$(cd "$dir" 2>/dev/null && find . -maxdepth 1 -name '*.md' -print0 | sort -z | xargs -0 -r sha256sum | sha256sum)
+case $1 in
+  check)  sleep 2  # let the editor finish its save (temp file, then rename)
+          hash=$(cd "$dir" 2>/dev/null && find . -maxdepth 1 -name '*.md' -print0 | sort -z | xargs -0 -r sha256sum | sha256sum)
+          [ "$hash" != "$(cat "$state" 2>/dev/null)" ] ;;
+  record) mkdir -p "$(dirname "$state")" && printf '%s' "$hash" > "$state" ;;
+  *)      echo "usage: $0 check|record" >&2; exit 2 ;;
+esac
